@@ -112,6 +112,34 @@ const AuthProvider = ({ children }) => {
    * Clears authentication data and resets state
    */
   const handleLogout = () => {
+    // Get user info before clearing
+    const userId = localStorage.getItem("userId");
+    const email = localStorage.getItem("email");
+    const userRole = localStorage.getItem("userRole");
+    const token = localStorage.getItem("token");
+    
+    // Log logout event if user was logged in
+    if (userId && email) {
+      const logoutData = {
+        id: `logout-${Date.now()}`,
+        userId: userId,
+        username: email,
+        role: userRole,
+        action: "logout",
+        loginTime: null,
+        logoutTime: new Date().toISOString(),
+        ipAddress: "127.0.0.1", // In production, this would be captured from the request
+        tokenName: token ? token.substring(0, 10) + "..." : "N/A"
+      };
+      
+      // Store logout logs in localStorage
+      const existingLogs = JSON.parse(localStorage.getItem('userLogs') || '[]');
+      existingLogs.push(logoutData);
+      localStorage.setItem('userLogs', JSON.stringify(existingLogs));
+      
+      console.log("User logout logged:", logoutData);
+    }
+    
     // Clear all auth-related data from localStorage
     localStorage.removeItem("token");
     localStorage.removeItem("userRole");
